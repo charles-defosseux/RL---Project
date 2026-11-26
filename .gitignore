@@ -13,9 +13,11 @@ render_logs/
 checkpoints/
 *.pt
 *.pth
-runs/
 
 # OS / editors
 .DS_Store
 .vscode/
 .idea/
+
+# Local run logs
+logs/

@@ -90,7 +90,7 @@ def download_binance(start: pd.Timestamp, end: pd.Timestamp, symbol: str = "BTCU
 
 
 def load_raw_data(start: pd.Timestamp = TRAIN_START - WARMUP, end: pd.Timestamp = EVAL_END,
-                  data_dir: Path = DATA_DIR) -> pd.DataFrame:
+                  data_dir: Path = DATA_DIR, verbose: bool = True) -> pd.DataFrame:
     """Return validated raw OHLCV candles for [start, end), using a dated pickle cache."""
     data_dir.mkdir(parents=True, exist_ok=True)
     path = data_dir / f"binance-BTCUSDT-1h-{start:%Y%m%d}-{end:%Y%m%d}.pkl"
@@ -98,7 +98,7 @@ def load_raw_data(start: pd.Timestamp = TRAIN_START - WARMUP, end: pd.Timestamp 
         df = pd.read_pickle(path)
     else:
         df = download_binance(start, end)
-    validate_hourly(df, start, end, "Raw data")
+    validate_hourly(df, start, end, "Raw data", verbose)
     df.to_pickle(path)
     return df
 
