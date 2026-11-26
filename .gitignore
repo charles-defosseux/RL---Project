@@ -1,0 +1,21 @@
+# Python / uv
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+
+# Data (re-downloaded from Binance by the data pipeline)
+data/
+*.pkl
+
+# Heavy / generated artifacts
+render_logs/
+checkpoints/
+*.pt
+*.pth
+runs/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
