@@ -32,15 +32,22 @@ def _load_splits(feature_set: str = "base", n_lags: int = 0):
     return split_data(build_features(load_raw_data(verbose=False), feature_set, n_lags), verbose=False)
 
 
+def make_config(cfg_dict: dict):
+    """Build the config object and training function for cfg_dict["algo"] ("ppo" or "dqn")."""
+    if cfg_dict.get("algo", "ppo") == "dqn":
+        from .train_dqn import DQNConfig, train_dqn
+        return DQNConfig(**cfg_dict), train_dqn
+    from .train_ppo import PPOConfig, train_ppo
+    return PPOConfig(**cfg_dict), train_ppo
+
+
 def _run_one(cfg_dict: dict, fold_index: int, seed: int, verbose: bool) -> dict:
     """Worker: train on one fold with one seed, save history + checkpoint, return final metrics."""
     import torch
     torch.set_num_threads(1)  # several workers run in parallel: avoid CPU oversubscription
-    from .train_ppo import PPOConfig, train_ppo
-
-    cfg = PPOConfig(**cfg_dict)
+    cfg, train_fn = make_config(cfg_dict)
     fold = _load_splits(cfg.feature_set, cfg.n_lags).folds[fold_index - 1]
-    agent, history = train_ppo(fold.train, fold.val, cfg, seed=seed, verbose=verbose)
+    agent, history = train_fn(fold.train, fold.val, cfg, seed=seed, verbose=verbose)
 
     run_dir = RESULTS_DIR / "runs" / cfg.name
     run_dir.mkdir(parents=True, exist_ok=True)

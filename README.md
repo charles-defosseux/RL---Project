@@ -27,11 +27,26 @@ Ajouter une dépendance : `uv add <paquet>` (puis committer `pyproject.toml` et 
 
 ```
 src/rl_trading/        code réutilisable (données, features, environnement, entraînement)
-src/rl_trading/agents/ implémentations des algorithmes (DQN/DDQN, PPO)
-notebooks/             expériences, analyses, évaluation finale
+src/rl_trading/agents/ implémentations des algorithmes (PPO, Double DQN) et agents de référence
+scripts/               run_experiment.py (folds × seeds en parallèle), make_submission.py (agent final + CSV)
+notebooks/             00 données/références, 01 baseline PPO, 02 optimisation PPO, 03 DQN vs PPO
+models/                agent(s) final(aux) : poids, config, normalisation
 results/               résultats légers des expériences (CSV de métriques)
 eval/                  evaluation_results.csv final
 data/                  données Binance en cache (non versionnées, re-téléchargées automatiquement)
+```
+
+## Lancer des expériences
+
+```bash
+# 6 folds walk-forward x 3 seeds, 6 processus en parallèle ; résultats dans results/experiments.csv
+uv run python scripts/run_experiment.py --name ppo_E9_combo --folds all --seeds 0 1 2 --jobs 6 \
+    --set normalize=true feature_set=extended hidden_size=32 total_timesteps=150000 trade_penalty=0.001 reward_scale=100
+uv run python scripts/run_experiment.py --algo dqn --name dqn_D0_baseline --folds all --seeds 0 1 2 --jobs 6
+
+# Agent final (entraîné sur tout l'historique) + eval/evaluation_results.csv (fonction officielle)
+uv run python scripts/make_submission.py --name final_E9 --seed 0 --set normalize=true feature_set=extended \
+    hidden_size=32 total_timesteps=150000 trade_penalty=0.001 reward_scale=100
 ```
 
 ## Conventions

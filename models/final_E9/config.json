@@ -1,0 +1,30 @@
+{
+  "name": "final_E9",
+  "total_timesteps": 150000,
+  "update_freq": 2048,
+  "lr": 0.0003,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "entropy_beta": 0.01,
+  "clip_epsilon": 0.2,
+  "ppo_epochs": 10,
+  "batch_size": 64,
+  "hidden_size": 32,
+  "positions": [
+    -1,
+    0,
+    0.5,
+    1,
+    2
+  ],
+  "max_episode_duration": "max",
+  "windows": null,
+  "feature_set": "extended",
+  "n_lags": 0,
+  "normalize": true,
+  "reward_scale": 100,
+  "trade_penalty": 0.001,
+  "obs_noise": 0.0,
+  "eval_every_updates": 10,
+  "seed": 0
+}

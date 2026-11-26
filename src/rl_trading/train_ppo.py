@@ -28,6 +28,7 @@ def scaled_log_return_reward(history, scale: float = 1.0, trade_penalty: float =
 @dataclass
 class PPOConfig:
     name: str = "ppo_baseline"
+    algo: str = "ppo"
     # --- training budget
     total_timesteps: int = 500_000
     update_freq: int = 2048            # rollout length between two PPO updates
@@ -74,9 +75,10 @@ def _greedy_metrics(agent, df, cfg: PPOConfig, prefix: str) -> dict:
     return {f"{prefix}_{k}": v for k, v in m.items()}
 
 
-def train_ppo(train_df: pd.DataFrame, val_df: pd.DataFrame, cfg: PPOConfig, seed: int = 0,
+def train_ppo(train_df: pd.DataFrame, val_df: pd.DataFrame | None, cfg: PPOConfig, seed: int = 0,
               verbose: bool = True):
-    """Train a PPO agent on `train_df`; track greedy performance on train and `val_df`.
+    """Train a PPO agent on `train_df`; track greedy performance on train and `val_df`
+    (`val_df=None` for the final agent, trained on all data before the test window).
 
     Returns (agent, history) where history has one row per PPO update.
     """
@@ -84,7 +86,8 @@ def train_ppo(train_df: pd.DataFrame, val_df: pd.DataFrame, cfg: PPOConfig, seed
     scaler = None
     if cfg.normalize:
         scaler = FeatureScaler().fit(train_df)
-        train_df, val_df = scaler.transform(train_df), scaler.transform(val_df)
+        train_df = scaler.transform(train_df)
+        val_df = scaler.transform(val_df) if val_df is not None else None
     env = make_env(train_df, **cfg.env_kwargs())
     state, _ = env.reset(seed=seed)
     agent = PPOAgent(state_size=int(np.prod(env.observation_space.shape)), n_actions=len(cfg.positions),
@@ -140,8 +143,9 @@ def train_ppo(train_df: pd.DataFrame, val_df: pd.DataFrame, cfg: PPOConfig, seed
             n_updates += 1
             if n_updates % cfg.eval_every_updates == 0 or step == cfg.total_timesteps:
                 row.update(_greedy_metrics(agent, train_df, cfg, "train"))
-                row.update(_greedy_metrics(agent, val_df, cfg, "val"))
-                if verbose:
+                if val_df is not None:
+                    row.update(_greedy_metrics(agent, val_df, cfg, "val"))
+                if verbose and val_df is not None:
                     print(f"[{cfg.name} seed={seed}] {step:>8,} steps | {time.time() - t0:6.0f}s | "
                           f"entropy {row['entropy']:.3f} | train ret {row['train_portfolio_return']:+.2%} | "
                           f"val ret {row['val_portfolio_return']:+.2%} (market {row['val_market_return']:+.2%}) | "
