@@ -7,6 +7,7 @@ All timestamps are UTC; ranges are start-inclusive and end-exclusive.
 from __future__ import annotations
 
 import json
+import os
 import ssl
 import time
 from dataclasses import dataclass
@@ -33,8 +34,8 @@ TRAIN_START = EVAL_START - pd.DateOffset(years=3)
 # validation month (expanding window). The evaluation window is never used for tuning.
 N_FOLDS = 6
 VAL_MONTHS = 1
-# Seven extra days before training so that rolling features are warmed up.
-WARMUP = pd.Timedelta(days=7)
+# Extra days downloaded before training so that rolling features (up to 168 h windows) are warmed up.
+WARMUP = pd.Timedelta(days=30)
 
 OHLCV = ["open", "high", "low", "close", "volume"]
 BINANCE_URL = "https://data-api.binance.vision/api/v3/klines?"
@@ -96,10 +97,14 @@ def load_raw_data(start: pd.Timestamp = TRAIN_START - WARMUP, end: pd.Timestamp 
     path = data_dir / f"binance-BTCUSDT-1h-{start:%Y%m%d}-{end:%Y%m%d}.pkl"
     if path.exists():
         df = pd.read_pickle(path)
-    else:
-        df = download_binance(start, end)
+        validate_hourly(df, start, end, "Raw data", verbose)
+        return df
+    df = download_binance(start, end)
     validate_hourly(df, start, end, "Raw data", verbose)
-    df.to_pickle(path)
+    # Atomic write (temp file + rename): parallel workers never read a half-written cache.
+    tmp = path.with_suffix(f".{os.getpid()}.tmp")
+    df.to_pickle(tmp)
+    os.replace(tmp, path)
     return df
 
 

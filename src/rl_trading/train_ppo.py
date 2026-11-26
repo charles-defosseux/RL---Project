@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import asdict, dataclass, field
+from functools import partial
 
 import numpy as np
 import pandas as pd
@@ -12,6 +13,12 @@ import torch
 from .agents.ppo import PPOAgent
 from .env import POSITIONS, make_env, set_global_seed
 from .evaluation import episode_metrics, run_episode
+from .features import FeatureScaler
+
+
+def scaled_log_return_reward(history, scale: float = 1.0):
+    """Default reward of the environment (log return of the portfolio), multiplied by `scale`."""
+    return scale * np.log(history["portfolio_valuation", -1] / history["portfolio_valuation", -2])
 
 
 @dataclass
@@ -33,12 +40,20 @@ class PPOConfig:
     positions: list = field(default_factory=lambda: list(POSITIONS))
     max_episode_duration: int | str = "max"   # "max" = one episode runs over the whole train period
     windows: int | None = None                # None = observation is the current candle only
+    # --- state (observation)
+    feature_set: str = "base"                 # see features.FEATURE_SETS
+    n_lags: int = 0                           # number of past hourly returns added as features
+    normalize: bool = False                   # z-score features with train-period statistics
+    # --- reward
+    reward_scale: float = 1.0                 # training reward = reward_scale * log portfolio return
     # --- logging
     eval_every_updates: int = 10
 
     def env_kwargs(self) -> dict:
+        """Training environment settings (evaluation environments always use the default reward)."""
         return dict(positions=self.positions, max_episode_duration=self.max_episode_duration,
-                    windows=self.windows)
+                    windows=self.windows,
+                    reward_function=partial(scaled_log_return_reward, scale=self.reward_scale))
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -58,12 +73,17 @@ def train_ppo(train_df: pd.DataFrame, val_df: pd.DataFrame, cfg: PPOConfig, seed
     Returns (agent, history) where history has one row per PPO update.
     """
     set_global_seed(seed)
+    scaler = None
+    if cfg.normalize:
+        scaler = FeatureScaler().fit(train_df)
+        train_df, val_df = scaler.transform(train_df), scaler.transform(val_df)
     env = make_env(train_df, **cfg.env_kwargs())
     state, _ = env.reset(seed=seed)
     agent = PPOAgent(state_size=int(np.prod(env.observation_space.shape)), n_actions=len(cfg.positions),
                      lr=cfg.lr, gamma=cfg.gamma, gae_lambda=cfg.gae_lambda, entropy_beta=cfg.entropy_beta,
                      clip_epsilon=cfg.clip_epsilon, ppo_epochs=cfg.ppo_epochs, batch_size=cfg.batch_size,
                      hidden_size=cfg.hidden_size)
+    agent.scaler = scaler  # needed to transform evaluation data the same way
 
     history, ep_rewards, ep_reward = [], [], 0.0
     rollout_rewards, rollout_actions = [], []

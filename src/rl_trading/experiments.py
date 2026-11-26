@@ -26,10 +26,10 @@ def _git_commit() -> str:
         return "unknown"
 
 
-def _load_splits():
+def _load_splits(feature_set: str = "base", n_lags: int = 0):
     from .data import load_raw_data, split_data
-    from .features import add_base_features
-    return split_data(add_base_features(load_raw_data(verbose=False)), verbose=False)
+    from .features import build_features
+    return split_data(build_features(load_raw_data(verbose=False), feature_set, n_lags), verbose=False)
 
 
 def _run_one(cfg_dict: dict, fold_index: int, seed: int, verbose: bool) -> dict:
@@ -39,7 +39,7 @@ def _run_one(cfg_dict: dict, fold_index: int, seed: int, verbose: bool) -> dict:
     from .train_ppo import PPOConfig, train_ppo
 
     cfg = PPOConfig(**cfg_dict)
-    fold = _load_splits().folds[fold_index - 1]
+    fold = _load_splits(cfg.feature_set, cfg.n_lags).folds[fold_index - 1]
     agent, history = train_ppo(fold.train, fold.val, cfg, seed=seed, verbose=verbose)
 
     run_dir = RESULTS_DIR / "runs" / cfg.name
@@ -48,6 +48,8 @@ def _run_one(cfg_dict: dict, fold_index: int, seed: int, verbose: bool) -> dict:
     ckpt_dir = CHECKPOINT_DIR / cfg.name
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     agent.save(ckpt_dir / f"fold{fold_index}_seed{seed}.pt")
+    if agent.scaler is not None:
+        (ckpt_dir / f"fold{fold_index}_seed{seed}_scaler.json").write_text(json.dumps(agent.scaler.to_dict()))
 
     final = history.iloc[-1]
     return {"name": cfg.name, "fold": fold_index, "seed": seed,
