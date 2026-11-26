@@ -58,6 +58,13 @@ def add_extended_features(df: pd.DataFrame) -> pd.DataFrame:
     return _finalize(df)
 
 
+def add_extended_nocal_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Extended features without hour / day-of-week, which can act as identifiers of each training
+    hour and help the agent memorise the training period."""
+    df = add_extended_features(df)
+    return df.drop(columns=[c for c in df.columns if c.startswith(("feature_hour_", "feature_dow_"))])
+
+
 def add_return_lags(df: pd.DataFrame, n_lags: int) -> pd.DataFrame:
     """Short-term memory: the last `n_lags` hourly log returns as separate features (lag 1 = previous hour).
     Done in the dataframe rather than with TradingEnv(windows=...), which would skip the first hours
@@ -71,7 +78,8 @@ def add_return_lags(df: pd.DataFrame, n_lags: int) -> pd.DataFrame:
     return _finalize(df)
 
 
-FEATURE_SETS = {"base": add_base_features, "extended": add_extended_features}
+FEATURE_SETS = {"base": add_base_features, "extended": add_extended_features,
+                "extended_nocal": add_extended_nocal_features}
 
 
 def build_features(raw: pd.DataFrame, feature_set: str = "base", n_lags: int = 0) -> pd.DataFrame:

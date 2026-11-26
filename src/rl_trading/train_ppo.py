@@ -16,9 +16,13 @@ from .evaluation import episode_metrics, run_episode
 from .features import FeatureScaler
 
 
-def scaled_log_return_reward(history, scale: float = 1.0):
-    """Default reward of the environment (log return of the portfolio), multiplied by `scale`."""
-    return scale * np.log(history["portfolio_valuation", -1] / history["portfolio_valuation", -2])
+def scaled_log_return_reward(history, scale: float = 1.0, trade_penalty: float = 0.0):
+    """Training reward: log return of the portfolio (the environment's default reward), minus
+    `trade_penalty` per unit of position change (e.g. 1 -> -1 counts 2), all multiplied by `scale`.
+    The penalty only shapes learning; evaluation always measures the real portfolio value."""
+    log_ret = np.log(history["portfolio_valuation", -1] / history["portfolio_valuation", -2])
+    turnover = abs(history["position", -1] - history["position", -2])
+    return scale * (log_ret - trade_penalty * turnover)
 
 
 @dataclass
@@ -46,6 +50,9 @@ class PPOConfig:
     normalize: bool = False                   # z-score features with train-period statistics
     # --- reward
     reward_scale: float = 1.0                 # training reward = reward_scale * log portfolio return
+    trade_penalty: float = 0.0                # extra cost per unit of position change (log-return units)
+    # --- regularisation against memorising the training period
+    obs_noise: float = 0.0                    # std of Gaussian noise added to market features (training only)
     # --- logging
     eval_every_updates: int = 10
 
@@ -53,7 +60,8 @@ class PPOConfig:
         """Training environment settings (evaluation environments always use the default reward)."""
         return dict(positions=self.positions, max_episode_duration=self.max_episode_duration,
                     windows=self.windows,
-                    reward_function=partial(scaled_log_return_reward, scale=self.reward_scale))
+                    reward_function=partial(scaled_log_return_reward, scale=self.reward_scale,
+                                                    trade_penalty=self.trade_penalty))
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -85,10 +93,23 @@ def train_ppo(train_df: pd.DataFrame, val_df: pd.DataFrame, cfg: PPOConfig, seed
                      hidden_size=cfg.hidden_size)
     agent.scaler = scaler  # needed to transform evaluation data the same way
 
+    # Observation noise (data augmentation): perturb the market features, never the 2 dynamic
+    # position features appended by the environment. The agent never sees the exact same hour twice.
+    n_obs = agent.state_size
+    noise_mask = np.ones(n_obs, dtype=np.float32)
+    noise_mask[-2:] = 0.0
+    rng = np.random.default_rng(seed)
+
+    def perturb(obs):
+        if cfg.obs_noise <= 0:
+            return obs
+        return obs + cfg.obs_noise * noise_mask * rng.standard_normal(n_obs).astype(np.float32)
+
     history, ep_rewards, ep_reward = [], [], 0.0
     rollout_rewards, rollout_actions = [], []
     n_updates, t0 = 0, time.time()
     for step in range(1, cfg.total_timesteps + 1):
+        state = perturb(state)
         action, value, log_prob = agent.choose_action(state)
         next_state, reward, terminated, truncated, _ = env.step(action)
         done = terminated or truncated
