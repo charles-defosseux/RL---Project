@@ -84,7 +84,13 @@ def run_experiment(cfg, folds="dev", seeds=(0,), n_jobs: int = 1, verbose: bool 
     results.insert(4, "timestamp", pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"))
     results["config"] = json.dumps(cfg.to_dict())
     RESULTS_DIR.mkdir(exist_ok=True)
-    results.to_csv(EXPERIMENTS_CSV, mode="a", header=not EXPERIMENTS_CSV.exists(), index=False)
+    # Rewrite the whole file (not append) so that runs with different columns (e.g. another
+    # position set -> other val_share_pos_* columns) stay aligned.
+    previous = pd.read_csv(EXPERIMENTS_CSV) if EXPERIMENTS_CSV.exists() else None
+    combined = pd.concat([previous, results], ignore_index=True) if previous is not None else results
+    tmp = EXPERIMENTS_CSV.with_suffix(".tmp")
+    combined.to_csv(tmp, index=False)
+    tmp.replace(EXPERIMENTS_CSV)
     if verbose:
         print(f"{cfg.name}: {len(jobs)} run(s) in {time.time() - t0:.0f}s")
     return results
