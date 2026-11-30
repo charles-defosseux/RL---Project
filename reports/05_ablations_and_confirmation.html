@@ -7802,11 +7802,11 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="05-%E2%80%94-Ablations,-confirmation-hors-s%C3%A9lection-et-%C3%A9chec-sur-le-test">05 — Ablations, confirmation hors sélection et échec sur le test<a class="anchor-link" href="#05-%E2%80%94-Ablations,-confirmation-hors-s%C3%A9lection-et-%C3%A9chec-sur-le-test">¶</a></h1><p><strong>Ordre des événements</strong> (important pour interpréter les résultats)</p>
+<h1 id="05-%E2%80%94-Ablations,-out-of-selection-confirmation-and-test-failure">05 — Ablations, out-of-selection confirmation and test failure<a class="anchor-link" href="#05-%E2%80%94-Ablations,-out-of-selection-confirmation-and-test-failure">¶</a></h1><p><strong>Order of events</strong> (needed to interpret the results)</p>
 <ol>
-<li>E9 choisie sur les 6 folds (février → août 2026), agent final entraîné avec une seule seed, CSV officiel généré sans être lu.</li>
-<li>Lecture du test : 0 % contre +21,1 % pour le marché (agent effondré en cash).</li>
-<li><strong>Après</strong> cette lecture : audit run par run, ablations A1-A5, puis confirmation d'A2 sur 6 mois jamais utilisés pour choisir. Le test n'est pas utilisé dans ces analyses et <strong>la soumission n'a pas changé</strong>.</li>
+<li>E9 chosen on the 6 folds (February → August 2026), final agent trained with a single seed, official CSV generated without being read.</li>
+<li>Test read: 0% against +21.1% for the market (agent collapsed to cash).</li>
+<li><strong>After</strong> that reading: run-by-run audit, ablations A1-A5, then confirmation of A2 on 6 months never used for selection. The test is not used in these analyses and <strong>the submission did not change</strong>.</li>
 </ol>
 </div>
 </div>
@@ -7835,17 +7835,17 @@ a.anchor-link {
         <span class="n">r</span> <span class="o">=</span> <span class="n">exp</span><span class="p">[</span><span class="n">exp</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
         <span class="n">r</span><span class="p">[</span><span class="n">S</span><span class="p">]</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="n">S</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
         <span class="n">expo</span> <span class="o">=</span> <span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">S</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="n">EXPO</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-        <span class="n">r</span><span class="p">[</span><span class="s2">"vs_expo"</span><span class="p">]</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">val_portfolio_return</span> <span class="o">-</span> <span class="n">expo</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">val_market_return</span>  <span class="c1"># approximation : exposition moyenne x marché</span>
+        <span class="n">r</span><span class="p">[</span><span class="s2">"vs_expo"</span><span class="p">]</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">val_portfolio_return</span> <span class="o">-</span> <span class="n">expo</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">val_market_return</span>  <span class="c1"># approximation: mean exposure x market return</span>
         <span class="n">f</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"fold"</span><span class="p">)</span><span class="o">.</span><span class="n">val_portfolio_return</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
         <span class="n">half</span><span class="p">,</span> <span class="n">matched</span> <span class="o">=</span> <span class="n">f</span> <span class="o">-</span> <span class="n">refs</span><span class="p">[</span><span class="s2">"half long (0.5)"</span><span class="p">],</span> <span class="n">r</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"fold"</span><span class="p">)</span><span class="o">.</span><span class="n">vs_expo</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"exp"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span> <span class="s2">"rendement moyen"</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="s2">"erreur type"</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)),</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"exp"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span> <span class="s2">"mean return"</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="s2">"standard error"</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)),</span>
                      <span class="s2">"gain vs half long"</span><span class="p">:</span> <span class="n">half</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="s2">"t"</span><span class="p">:</span> <span class="n">tstat</span><span class="p">(</span><span class="n">half</span><span class="p">),</span> <span class="s2">"folds &gt; half"</span><span class="p">:</span> <span class="p">(</span><span class="n">half</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
-                     <span class="s2">"gain vs exposition équiv."</span><span class="p">:</span> <span class="n">matched</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="s2">"folds &gt; cash"</span><span class="p">:</span> <span class="p">(</span><span class="n">f</span> <span class="o">&gt;</span> <span class="n">refs</span><span class="p">[</span><span class="s2">"cash"</span><span class="p">])</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
-                     <span class="s2">"drawdown"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">val_max_drawdown</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="s2">"pire run"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">val_portfolio_return</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
-                     <span class="s2">"runs passifs /18"</span><span class="p">:</span> <span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">S</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mf">0.95</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
-                     <span class="s2">"effondrés en cash /18"</span><span class="p">:</span> <span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">train_share_pos_0</span> <span class="o">&gt;=</span> <span class="mf">0.95</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
-                     <span class="s2">"trades médians"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">val_n_position_changes</span><span class="o">.</span><span class="n">median</span><span class="p">(),</span>
-                     <span class="s2">"mémorisation"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">train_portfolio_return</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=-</span><span class="mf">0.999</span><span class="p">))</span><span class="o">.</span><span class="n">median</span><span class="p">()})</span>
+                     <span class="s2">"gain vs matched exposure"</span><span class="p">:</span> <span class="n">matched</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="s2">"folds &gt; cash"</span><span class="p">:</span> <span class="p">(</span><span class="n">f</span> <span class="o">&gt;</span> <span class="n">refs</span><span class="p">[</span><span class="s2">"cash"</span><span class="p">])</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+                     <span class="s2">"drawdown"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">val_max_drawdown</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="s2">"worst run"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">val_portfolio_return</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
+                     <span class="s2">"passive runs /18"</span><span class="p">:</span> <span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">S</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mf">0.95</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+                     <span class="s2">"cash-collapsed /18"</span><span class="p">:</span> <span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">train_share_pos_0</span> <span class="o">&gt;=</span> <span class="mf">0.95</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+                     <span class="s2">"median trades"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">val_n_position_changes</span><span class="o">.</span><span class="n">median</span><span class="p">(),</span>
+                     <span class="s2">"memorisation"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">train_portfolio_return</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=-</span><span class="mf">0.999</span><span class="p">))</span><span class="o">.</span><span class="n">median</span><span class="p">()})</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"exp"</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
 
 <span class="n">exp</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"../results/experiments.csv"</span><span class="p">)</span>
@@ -7862,7 +7862,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="1.-Ablations-:-pourquoi-E9-est-il-passif-?">1. Ablations : pourquoi E9 est-il passif ?<a class="anchor-link" href="#1.-Ablations-:-pourquoi-E9-est-il-passif-?">¶</a></h2><p>Script : <code>bash scripts/series5.sh</code>. A1 = E4+E6, A2 = E4+E8, A3 = E6+E8, A4 = réseau 32 seul, A5 = 150 000 pas seuls (le reste comme E2).</p>
+<h2 id="1.-Ablations:-why-is-E9-passive?">1. Ablations: why is E9 passive?<a class="anchor-link" href="#1.-Ablations:-why-is-E9-passive?">¶</a></h2><p>Script: <code>bash scripts/series5.sh</code>. A1 = E4+E6, A2 = E4+E8, A3 = E6+E8, A4 = 32-unit network only, A5 = 150,000 steps only (everything else as E2).</p>
 </div>
 </div>
 </div>
@@ -7920,7 +7920,7 @@ a.anchor-link {
 </thead>
 <tbody>
 <tr>
-<th>rendement moyen</th>
+<th>mean return</th>
 <td>-0.006</td>
 <td>0.061</td>
 <td>0.010</td>
@@ -7933,7 +7933,7 @@ a.anchor-link {
 <td>-0.015</td>
 </tr>
 <tr>
-<th>erreur type</th>
+<th>standard error</th>
 <td>0.047</td>
 <td>0.081</td>
 <td>0.031</td>
@@ -7985,7 +7985,7 @@ a.anchor-link {
 <td>3.000</td>
 </tr>
 <tr>
-<th>gain vs exposition équiv.</th>
+<th>gain vs matched exposure</th>
 <td>0.003</td>
 <td>0.068</td>
 <td>0.023</td>
@@ -8024,7 +8024,7 @@ a.anchor-link {
 <td>0.161</td>
 </tr>
 <tr>
-<th>pire run</th>
+<th>worst run</th>
 <td>-0.239</td>
 <td>-0.233</td>
 <td>-0.281</td>
@@ -8037,7 +8037,7 @@ a.anchor-link {
 <td>-0.348</td>
 </tr>
 <tr>
-<th>runs passifs /18</th>
+<th>passive runs /18</th>
 <td>0.000</td>
 <td>0.000</td>
 <td>0.000</td>
@@ -8050,7 +8050,7 @@ a.anchor-link {
 <td>0.000</td>
 </tr>
 <tr>
-<th>effondrés en cash /18</th>
+<th>cash-collapsed /18</th>
 <td>0.000</td>
 <td>0.000</td>
 <td>0.000</td>
@@ -8063,7 +8063,7 @@ a.anchor-link {
 <td>0.000</td>
 </tr>
 <tr>
-<th>trades médians</th>
+<th>median trades</th>
 <td>333.500</td>
 <td>135.500</td>
 <td>237.000</td>
@@ -8076,7 +8076,7 @@ a.anchor-link {
 <td>262.500</td>
 </tr>
 <tr>
-<th>mémorisation</th>
+<th>memorisation</th>
 <td>7.429</td>
 <td>4.726</td>
 <td>1.714</td>
@@ -8103,7 +8103,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># E9 run par run</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># E9 run by run</span>
 <span class="n">r</span> <span class="o">=</span> <span class="n">exp</span><span class="p">[</span><span class="n">exp</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"ppo_E9_combo"</span><span class="p">]</span>
 <span class="n">r</span><span class="p">[[</span><span class="s2">"fold"</span><span class="p">,</span> <span class="s2">"seed"</span><span class="p">,</span> <span class="s2">"val_portfolio_return"</span><span class="p">,</span> <span class="s2">"val_market_return"</span><span class="p">,</span> <span class="o">*</span><span class="n">S</span><span class="p">,</span> <span class="s2">"val_n_position_changes"</span><span class="p">,</span> <span class="s2">"train_share_pos_0"</span><span class="p">]]</span>
 </pre></div>
@@ -8417,10 +8417,10 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <ul>
-<li><strong>La passivité exige les trois changements</strong> : 14/18 pour E9, au plus 2/18 si on en retire un. L'agent est sur-régularisé ; le mécanisme exact reste une hypothèse.</li>
-<li><strong>Dans E6, la durée compte plus que la taille</strong> : mémorisation 7,4 → 3,1 (durée seule), 5,2 (réseau seul), 1,7 (les deux).</li>
-<li><strong>Moins mémoriser ne suffit pas</strong> : A3 mémorise peu et perd 4,1 % en moyenne.</li>
-<li><strong>A2 paraît la meilleure</strong> (+3,3 points, t = 4,1, p ≈ 0,01), mais c'est le maximum de 25 configurations : après Bonferroni, p ≈ 0,25.</li>
+<li><strong>Passivity requires all three changes</strong>: 14/18 for E9, at most 2/18 when one is removed. The agent is over-regularised; the exact mechanism remains a hypothesis.</li>
+<li><strong>In E6, training length matters more than size</strong>: memorisation 7.4 → 3.1 (length only), 5.2 (network only), 1.7 (both).</li>
+<li><strong>Memorising less is not enough</strong>: A3 memorises little and loses 4.1% on average.</li>
+<li><strong>A2 looks best</strong> (+3.3 points, t = 4.1, p ≈ 0.01), but it is the maximum of 25 configurations: after Bonferroni, p ≈ 0.25.</li>
 </ul>
 </div>
 </div>
@@ -8432,7 +8432,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="2.-Confirmation-sur-6-mois-non-utilis%C3%A9s-pour-choisir-(17/08/2025-%E2%86%92-16/02/2026)">2. Confirmation sur 6 mois non utilisés pour choisir (17/08/2025 → 16/02/2026)<a class="anchor-link" href="#2.-Confirmation-sur-6-mois-non-utilis%C3%A9s-pour-choisir-(17/08/2025-%E2%86%92-16/02/2026)">¶</a></h2><p>Script : <code>bash scripts/confirm_A2.sh</code>. <strong>Critères fixés avant le lancement</strong> pour A2 : (1) gain moyen vs half long &gt; 0 ; (2) positif sur au moins 4 mois sur 6 ; (3) au plus 4 runs passifs sur 18.</p>
+<h2 id="2.-Confirmation-on-6-months-not-used-for-selection-(2025-08-17-%E2%86%92-2026-02-16)">2. Confirmation on 6 months not used for selection (2025-08-17 → 2026-02-16)<a class="anchor-link" href="#2.-Confirmation-on-6-months-not-used-for-selection-(2025-08-17-%E2%86%92-2026-02-16)">¶</a></h2><p>Script: <code>bash scripts/confirm_A2.sh</code>. <strong>Criteria fixed before the run</strong> for A2: (1) mean gain vs half long &gt; 0; (2) positive on at least 4 of 6 months; (3) at most 4 passive runs out of 18.</p>
 </div>
 </div>
 </div>
@@ -8445,7 +8445,7 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">conf</span><span class="p">,</span> <span class="n">conf_base</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"../results/confirmation.csv"</span><span class="p">),</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"../results/confirmation_baselines.csv"</span><span class="p">)</span>
-<span class="n">display</span><span class="p">(</span><span class="n">conf_base</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"agent"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"fold"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"portfolio_return"</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">moyenne</span><span class="o">=</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)))</span>
+<span class="n">display</span><span class="p">(</span><span class="n">conf_base</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"agent"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"fold"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"portfolio_return"</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)))</span>
 <span class="n">analyse</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">conf_base</span><span class="p">,</span> <span class="p">[</span><span class="s2">"confirm_A2_E4E8"</span><span class="p">,</span> <span class="s2">"confirm_E9"</span><span class="p">])</span>
 </pre></div>
 </div>
@@ -8483,7 +8483,7 @@ a.anchor-link {
 <th>4</th>
 <th>5</th>
 <th>6</th>
-<th>moyenne</th>
+<th>mean</th>
 </tr>
 <tr>
 <th>agent</th>
@@ -8569,12 +8569,12 @@ a.anchor-link {
 </thead>
 <tbody>
 <tr>
-<th>rendement moyen</th>
+<th>mean return</th>
 <td>-0.032</td>
 <td>-0.051</td>
 </tr>
 <tr>
-<th>erreur type</th>
+<th>standard error</th>
 <td>0.038</td>
 <td>0.032</td>
 </tr>
@@ -8594,7 +8594,7 @@ a.anchor-link {
 <td>2.000</td>
 </tr>
 <tr>
-<th>gain vs exposition équiv.</th>
+<th>gain vs matched exposure</th>
 <td>-0.000</td>
 <td>-0.005</td>
 </tr>
@@ -8609,27 +8609,27 @@ a.anchor-link {
 <td>0.102</td>
 </tr>
 <tr>
-<th>pire run</th>
+<th>worst run</th>
 <td>-0.243</td>
 <td>-0.241</td>
 </tr>
 <tr>
-<th>runs passifs /18</th>
+<th>passive runs /18</th>
 <td>0.000</td>
 <td>14.000</td>
 </tr>
 <tr>
-<th>effondrés en cash /18</th>
+<th>cash-collapsed /18</th>
 <td>0.000</td>
 <td>3.000</td>
 </tr>
 <tr>
-<th>trades médians</th>
+<th>median trades</th>
 <td>40.500</td>
 <td>8.000</td>
 </tr>
 <tr>
-<th>mémorisation</th>
+<th>memorisation</th>
 <td>2.558</td>
 <td>0.904</td>
 </tr>
@@ -8648,10 +8648,10 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <ul>
-<li><strong>A2 n'est pas confirmée</strong> : critère 1 oui (+0,8 point, t = 0,3), critère 2 <strong>non</strong> (3 mois sur 6), critère 3 oui (0 passif). À exposition équivalente, le gain est nul.</li>
-<li><strong>Le gain d'E9 ne se reproduit pas</strong> : +2,1 points sur les mois de sélection, -1,2 ici. Sa passivité, elle, se reproduit (14/18), avec 3 runs effondrés en cash.</li>
-<li>A2 et E9 ne sont pas départageables (écart +1,9 point, t = 0,6, 3 mois sur 6). Aucun n'évite le krach du mois 6.</li>
-<li>Limites : régime surtout baissier, entraînement plus court, 6 mois seulement. Le régime a pu jouer en plus du biais de sélection.</li>
+<li><strong>A2 is not confirmed</strong>: criterion 1 yes (+0.8 point, t = 0.3), criterion 2 <strong>no</strong> (3 of 6 months), criterion 3 yes (0 passive). At matched exposure the gain is zero.</li>
+<li><strong>E9's gain does not replicate</strong>: +2.1 points on the selection months, -1.2 here. Its passivity does (14/18), with 3 runs collapsed to cash.</li>
+<li>A2 and E9 cannot be separated (gap +1.9 points, t = 0.6, 3 of 6 months). Neither avoids the crash of month 6.</li>
+<li>Limits: mostly bearish regime, shorter training, only 6 months. The regime may have played a role on top of selection bias.</li>
 </ul>
 </div>
 </div>
@@ -8663,7 +8663,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="3.-L'%C3%A9chec-sur-le-test,-vu-depuis-les-donn%C3%A9es-d'entra%C3%AEnement">3. L'échec sur le test, vu depuis les données d'entraînement<a class="anchor-link" href="#3.-L'%C3%A9chec-sur-le-test,-vu-depuis-les-donn%C3%A9es-d'entra%C3%AEnement">¶</a></h2>
+<h2 id="3.-The-test-failure,-seen-from-training-data">3. The test failure, seen from training data<a class="anchor-link" href="#3.-The-test-failure,-seen-from-training-data">¶</a></h2>
 </div>
 </div>
 </div>
@@ -8794,10 +8794,10 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <ul>
-<li>L'agent final (seed 0, historique complet) termine à <strong>99,6 % de cash sur son propre train</strong>. Résultat officiel : <strong>≈ 0 % contre +21,1 %</strong> pour le marché.</li>
-<li>C'est un mode de défaillance récurrent : 2/18 runs E9 sur les mois de sélection, 3/18 sur les mois de confirmation.</li>
-<li><strong>Notre erreur</strong> : une seule seed pour l'agent final et aucun contrôle de son comportement avant évaluation. La part de cash sur le train l'aurait montré. L'entropie seule n'est pas un bon détecteur : des runs non effondrés sont à 0,03-0,04 et un run effondré à 0,27.</li>
-<li><strong>Pourquoi nous n'avons pas remplacé l'agent</strong> : le test ayant été vu, tout nouveau choix serait influencé par lui.</li>
+<li>The final agent (seed 0, full history) ends up <strong>99.6% in cash on its own training set</strong>. Official result: <strong>≈ 0% against +21.1%</strong> for the market.</li>
+<li>This is a recurring failure mode: 2/18 E9 runs on the selection months, 3/18 on the confirmation months.</li>
+<li><strong>Our mistake</strong>: a single seed for the final agent and no check of its behaviour before evaluation. The share of cash on the training set would have shown it. Entropy alone is not a good detector: non-collapsed runs are at 0.03-0.04 and one collapsed run at 0.27.</li>
+<li><strong>Why we did not replace the agent</strong>: once the test has been seen, any new choice would be influenced by it.</li>
 </ul>
 </div>
 </div>
@@ -8809,7 +8809,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="4.-V%C3%A9rification-:-les-features-n'utilisent-pas-le-futur-(donn%C3%A9es-ant%C3%A9rieures-au-test)">4. Vérification : les features n'utilisent pas le futur (données antérieures au test)<a class="anchor-link" href="#4.-V%C3%A9rification-:-les-features-n'utilisent-pas-le-futur-(donn%C3%A9es-ant%C3%A9rieures-au-test)">¶</a></h2>
+<h2 id="4.-Check:-features-do-not-use-the-future-(data-before-the-test-only)">4. Check: features do not use the future (data before the test only)<a class="anchor-link" href="#4.-Check:-features-do-not-use-the-future-(data-before-the-test-only)">¶</a></h2>
 </div>
 </div>
 </div>
@@ -8832,7 +8832,7 @@ a.anchor-link {
     <span class="k">for</span> <span class="n">cut</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="mi">12000</span><span class="p">,</span> <span class="mi">20000</span><span class="p">,</span> <span class="mi">27000</span><span class="p">):</span>
         <span class="n">part</span> <span class="o">=</span> <span class="n">build_features</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="n">cut</span><span class="p">],</span> <span class="n">feature_set</span><span class="p">,</span> <span class="n">lags</span><span class="p">)</span>
         <span class="n">worst</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">worst</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">full</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">part</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">200</span><span class="p">:],</span> <span class="n">cols</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">-</span> <span class="n">part</span><span class="p">[</span><span class="n">cols</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="o">-</span><span class="mi">200</span><span class="p">:])</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">feature_set</span><span class="p">,</span> <span class="n">lags</span><span class="p">,</span> <span class="s2">"lags :"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">cols</span><span class="p">),</span> <span class="s2">"features, écart max quand on retire le futur ="</span><span class="p">,</span> <span class="n">worst</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">feature_set</span><span class="p">,</span> <span class="n">lags</span><span class="p">,</span> <span class="s2">"lags:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">cols</span><span class="p">),</span> <span class="s2">"features, max difference when the future is removed ="</span><span class="p">,</span> <span class="n">worst</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8845,9 +8845,9 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>base 0 lags : 5 features, écart max quand on retire le futur = 0.0
-extended 0 lags : 21 features, écart max quand on retire le futur = 0.0
-extended 24 lags : 45 features, écart max quand on retire le futur = 0.0
+<pre>base 0 lags: 5 features, max difference when the future is removed = 0.0
+extended 0 lags: 21 features, max difference when the future is removed = 0.0
+extended 24 lags: 45 features, max difference when the future is removed = 0.0
 </pre>
 </div>
 </div>
@@ -8860,9 +8860,9 @@ extended 24 lags : 45 features, écart max quand on retire le futur = 0.0
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="5.-Conclusion">5. Conclusion<a class="anchor-link" href="#5.-Conclusion">¶</a></h2><p><strong>Établi</strong> : la baseline parie à la hausse ; enrichir l'état augmente fortement la mémorisation ; E4, E6 et E8 la réduisent ; leur combinaison rend l'agent passif et parfois effondré en cash.</p>
-<p><strong>Non établi</strong> : un avantage de rendement reproductible, ou une capacité à éviter les krachs.</p>
-<p><strong>À refaire autrement</strong> : choisir sur un critère qui pénalise la passivité, lire les runs un par un, entraîner plusieurs seeds pour l'agent final, contrôler son comportement avant l'évaluation, réserver des mois de confirmation dès le départ.</p>
+<h2 id="5.-Conclusion">5. Conclusion<a class="anchor-link" href="#5.-Conclusion">¶</a></h2><p><strong>Established</strong>: the baseline bets on the upside; enriching the state strongly increases memorisation; E4, E6 and E8 reduce it; their combination makes the agent passive and sometimes collapsed to cash.</p>
+<p><strong>Not established</strong>: a reproducible return advantage, or an ability to avoid crashes.</p>
+<p><strong>What we would do differently</strong>: select on a criterion that penalises passivity, read runs one by one, train several seeds for the final agent, check its behaviour before the evaluation, keep confirmation months aside from the start.</p>
 </div>
 </div>
 </div>
