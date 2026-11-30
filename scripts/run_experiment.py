@@ -9,7 +9,7 @@ Examples:
 import argparse
 import json
 
-from rl_trading.experiments import make_config, run_experiment, summarize
+from rl_trading.experiments import RESULTS_DIR, make_config, run_experiment, summarize
 
 
 def parse_value(text):
@@ -27,10 +27,15 @@ if __name__ == "__main__":
     parser.add_argument("--seeds", nargs="+", type=int, default=[0])
     parser.add_argument("--jobs", type=int, default=1, help="parallel worker processes")
     parser.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE", help="override PPOConfig fields")
+    parser.add_argument("--fold-end", default=None, help="shift the walk-forward: end date of the last validation month")
+    parser.add_argument("--out", default=None, help="results CSV (required with --fold-end: folds are other months)")
     args = parser.parse_args()
+    if args.fold_end and not args.out:
+        parser.error("--fold-end requires --out")
 
     overrides = dict(item.split("=", 1) for item in args.set)
     cfg, _ = make_config({"algo": args.algo, "name": args.name, **{k: parse_value(v) for k, v in overrides.items()}})
     folds = args.folds[0] if args.folds[0] in ("dev", "all") else [int(f) for f in args.folds]
-    results = run_experiment(cfg, folds=folds, seeds=args.seeds, n_jobs=args.jobs)
+    results = run_experiment(cfg, folds=folds, seeds=args.seeds, n_jobs=args.jobs, fold_end=args.fold_end,
+                             **({"out_csv": RESULTS_DIR / args.out} if args.out else {}))
     print(summarize(results).T.to_string())

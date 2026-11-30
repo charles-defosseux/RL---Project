@@ -13,6 +13,7 @@ render_logs/
 checkpoints/
 *.pt
 *.pth
+!models/**/*.pt
 
 # OS / editors
 .DS_Store
